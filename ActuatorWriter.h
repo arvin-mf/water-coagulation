@@ -9,7 +9,7 @@ public:
   ActuatorWriter(int p);
 
   void begin();
-  void write(float value);
+  void writePWM(int pwm);
 };
 
 #endif

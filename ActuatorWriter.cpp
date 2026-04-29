@@ -5,9 +5,9 @@
 ActuatorWriter::ActuatorWriter(int p) : _pin(p) {}
 
 void ActuatorWriter::begin() {
-  pinMode(_pin, OUTPUT);
+  ledcAttach(_pin, 5000, 8);
 }
 
-void ActuatorWriter::write(float value) {
-  analogWrite(_pin, value);
+void ActuatorWriter::writePWM(int pwm) {
+  ledcWrite(_pin, pwm);
 }

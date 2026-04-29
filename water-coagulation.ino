@@ -1,24 +1,44 @@
 #include "config.h"
 #include "IntervalTimer.h"
 #include "SensorReader.h"
+#include "ActuatorWriter.h"
+#include "InputScheduler.h"
+#include "VariablesProcess.h"
+#include "Logger.h"
 
-IntervalTimer sampling_timer(SAMPLING_TIME_MS);
+IntervalTimer sampler(IDENTIFICATION_SAMPLING_TIME_MS);
 SensorReader turbidity_sensor(TURBIDITY_SENSOR_PIN);
+ActuatorWriter pump(PUMP_PIN);
+InputScheduler input_scheduler;
+VariablesProcess v_process(V, k);
+Logger logger;
 
-unsigned long lastMillis = 0;
+unsigned long t0;
 
 void setup() {
-  Serial.begin(115200);
-
   turbidity_sensor.begin();
+  pump.begin();
+  logger.begin();
+
+  Serial.println("t,x,u,c,pwm");
+
+  t0 = millis();
 }
 
 void loop() {
-  unsigned long currentMillis = millis();
+  unsigned long millisNow = millis();
+  float t = (millisNow - t0) / 1000.0;
 
-  if (sampling_timer.shouldDo(currentMillis)) {
-    float turbidity = turbidity_sensor.read();
+  int pwm = input_scheduler.getPWM(t);
+  pump.writePWM(pwm);
 
-    Serial.printf("turbidiy: %f\n", turbidity);
+  if (sampler.shouldDo(millisNow)) {
+    float dt = IDENTIFICATION_SAMPLING_TIME_MS / 1000.0;
+
+    float u = v_process.calculateMassFlow(pwm); // g/s tawas
+    float c = v_process.updateC(u, dt);
+    float x = turbidity_sensor.read();
+
+    logger.log(t, x, u, c, pwm);
   }
 }
