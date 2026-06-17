@@ -4,12 +4,17 @@
 class ActuatorWriter {
 private:
   int _pin;
+  int _resolution;
+  int _maxDuty;
+  float _maxRate;
+  int _frequency;
 
 public:
-  ActuatorWriter(int p);
+  ActuatorWriter(int p, float max, int r = 8, int f = 5000);
 
   void begin();
-  void write(float value);
+  void stop();
+  void writeRaw(int duty);
 };
 
 #endif
