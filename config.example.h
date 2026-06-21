@@ -8,4 +8,10 @@ const float MAX_PUMP = 40.0;
 
 const unsigned long SAMPLING_TIME_MS = 20;
 
+
+const int TELNET_PORT = -1;
+
+const char* ssid = "";
+const char* password = "";
+
 #endif

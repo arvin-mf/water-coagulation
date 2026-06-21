@@ -1,39 +1,44 @@
 #include "config.h"
-#include "ActuatorWriter.h"
-// #include "IntervalTimer.h"
-// #include "SensorReader.h"
+// #include "ActuatorWriter.h"
+#include "IntervalTimer.h"
+#include "wifi-serial.h"
+#include "SensorReader.h"
 
-// IntervalTimer samplingTimer(SAMPLING_TIME_MS);
-// SensorReader turbiditySensor(TURBIDITY_SENSOR_PIN);
-ActuatorWriter pumpPwm(PUMP_PWM_PIN, MAX_PUMP);
+IntervalTimer samplingTimer(SAMPLING_TIME_MS);
+SensorReader turbiditySensor(TURBIDITY_SENSOR_PIN);
+// ActuatorWriter pumpPwm(PUMP_PWM_PIN, MAX_PUMP);
 
-// unsigned long lastMillis = 0;
+unsigned long currentMillis = 0;
+
+WiFiServer telnetServer;
+WiFiClient telnetClient;
 
 void setup() {
   Serial.begin(115200);
+  delay(500);
+  Serial.println("Serial ready.");
 
-  // turbiditySensor.begin();
-  pumpPwm.begin();
+  turbiditySensor.begin();
+  // pumpPwm.begin();
 
+  setupWiFiSerial();
 }
 
 void loop() {
-  // unsigned long currentMillis = millis();
-
-  // if (samplingTimer.shouldDo(currentMillis)) {
-  //   float adcVal = turbiditySensor.read();
-
-  //   Serial.printf("ADC: %f\n", adcVal);
+  // if (millis() - startMillis < 6000) {
+  //   pumpPwm.writeRaw(225);
+  // } else {
+  //   pumpPwm.writeRaw(0);
   // }
 
+  currentMillis = millis();
 
-  pumpPwm.writeRaw(225);
-  Serial.println("duty: 225");
-  delay(3000);
-  pumpPwm.writeRaw(250);
-  Serial.println("duty: 250");
-  delay(3000);
-  pumpPwm.writeRaw(200);
-  Serial.println("duty: 200");
-  delay(3000);
+  if (samplingTimer.shouldDo(currentMillis)) {
+    float v = turbiditySensor.read();
+
+    sendWiFiSerial(currentMillis/1000, v);
+
+    // Serial.printf("ADC: %f\n", v);
+  }
+
 }
