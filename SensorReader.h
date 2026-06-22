@@ -12,6 +12,8 @@ public:
     void begin();
     float read();
     float recentValue();
+    float getNTU(float f);
+
 };
 
 #endif

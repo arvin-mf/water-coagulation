@@ -15,13 +15,13 @@ WiFiClient telnetClient;
 
 void setup() {
   Serial.begin(115200);
-  delay(500);
-  Serial.println("Serial ready.");
 
   turbiditySensor.begin();
   // pumpPwm.begin();
 
-  setupWiFiSerial();
+  // setupWiFiSerial();
+
+  Serial.println("Waktu(s)\tADC\tNTU");
 }
 
 void loop() {
@@ -36,9 +36,13 @@ void loop() {
   if (samplingTimer.shouldDo(currentMillis)) {
     float v = turbiditySensor.read();
 
-    sendWiFiSerial(currentMillis/1000, v);
+    // sendWiFiSerial(currentMillis/1000, v);
 
-    // Serial.printf("ADC: %f\n", v);
+    Serial.print(currentMillis/1000);
+    Serial.print("\t\t");
+    Serial.print(v);
+    Serial.print("\t");
+    Serial.println(turbiditySensor.getNTU(v));
   }
 
 }

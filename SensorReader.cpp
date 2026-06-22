@@ -18,3 +18,13 @@ float SensorReader::read() {
 float SensorReader::recentValue() {
     return _recentValue;
 }
+
+float SensorReader::getNTU(float f) {
+    float ntu = 1528.73 - 3.1 * f;
+
+    if (ntu < 0) {
+        ntu = 0;
+    }
+
+    return ntu;
+}
