@@ -2,7 +2,15 @@
 
 #include "Arduino.h"
 
-SensorReader::SensorReader(int p) : _pin(p), _recentValue(0.0) {}
+SensorReader::SensorReader(int p, int windowSize) {
+    _pin = p;
+    _recentValue = 0.0;
+    _filterMA = new MovingAverage(windowSize);
+}
+
+SensorReader::~SensorReader() {
+    delete _filterMA;
+}
 
 void SensorReader::begin() {
     pinMode(_pin, INPUT);
@@ -17,6 +25,10 @@ float SensorReader::read() {
 
 float SensorReader::recentValue() {
     return _recentValue;
+}
+
+float SensorReader::getFilteredRecent() {
+    return _filterMA->filter(_recentValue);
 }
 
 float SensorReader::getNTU(float f) {

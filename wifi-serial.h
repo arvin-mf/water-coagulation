@@ -22,7 +22,7 @@ void setupWiFiSerial() {
   telnetServer.setNoDelay(true);
 }
 
-void sendWiFiSerial(unsigned long t, int ntu) {
+void setTelnetClient() {
   if (telnetServer.hasClient()) {
     if (!telnetClient || !telnetClient.connected()) {
       if (telnetClient) {
@@ -30,16 +30,40 @@ void sendWiFiSerial(unsigned long t, int ntu) {
       }
       telnetClient = telnetServer.available();
 
-      telnetClient.println("Waktu(ms)\tADC");
+      telnetClient.print("Waktu s\tPWM\tADC\tADC_f\tNTU\t_");
     }
   } else {
     telnetServer.available().stop();
   }
+}
+
+void sendWiFiSerial(int t, int pwm, float adc, float adcFilter, float ntu) {
+  setTelnetClient();
 
   if (telnetClient && telnetClient.connected()) {
+    telnetClient.println();
     telnetClient.print(t);
     telnetClient.print("\t");
-    telnetClient.println(ntu);
+    telnetClient.print(pwm);
+    telnetClient.print("\t");
+    telnetClient.print(adc);
+    telnetClient.print("\t");
+    telnetClient.print(adcFilter);
+    telnetClient.print("\t");
+    telnetClient.print(ntu);
+    telnetClient.print("\t");
+  }
+}
+
+void sendWiFiSerialCount(int t) {
+  setTelnetClient();
+
+  if (telnetClient && telnetClient.connected()) {
+    if ((t == 5) || (t == 10)) {
+      telnetClient.print(t);
+    } else {
+      telnetClient.print(".");
+    }
   }
 }
 
