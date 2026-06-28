@@ -1,0 +1,17 @@
+#ifndef LOW_PASS_FILTER_H
+#define LOW_PASS_FILTER_H
+
+class LowPassFilter {
+private:
+  float _a, _b;
+  float _yPrev;
+    
+public:
+  LowPassFilter(float Ts);
+  
+  float update(float u);
+  void reset();
+  float getY() const;
+};
+
+#endif

@@ -3,10 +3,23 @@
 #include "IntervalTimer.h"
 #include "wifi-serial.h"
 #include "SensorReader.h"
+#include "FOPDT.h"
+#include "LowPassFilter.h"
+#include "SmithPredictor.h"
+#include "PIController.h"
 
 IntervalTimer samplingTimer(SAMPLING_TIME_MS);
 SensorReader turbiditySensor(TURBIDITY_SENSOR_PIN);
 ActuatorWriter pumpPwm(PUMP_PWM_PIN);
+
+float plantBuffer[BUFFER_SIZE];
+float filterBuffer[BUFFER_SIZE];
+float samplingTimeS = (float)(SAMPLING_TIME_MS/1000);
+
+FOPDT plant(-8.797f, 769.7f, 60.0f, samplingTimeS, plantBuffer, BUFFER_SIZE);
+LowPassFilter sensorFilter(samplingTimeS);
+SmithPredictor smithPredictor(plant);
+PIController piControl(-7.0f, -0.0009f, samplingTimeS);
 
 unsigned long currentMillis = 0;
 unsigned long lastSendMillis = 0;
@@ -23,47 +36,34 @@ void setup() {
 
   setupWiFiSerial();
 
-  // Serial.println("Waktu s\tADC\tNTU");
+  smithPredictor.setSetpoint(5.0);
+  piControl.setOutputLimit(183.33f, 255.0f);
 }
 
 void loop() {
-  // if (millis() - startMillis < 6000) {
-  //   pumpPwm.writeRaw(225);
-  // } else {
-  //   pumpPwm.writeRaw(0);
-  // }
-
   currentMillis = millis();
 
-  if (currentMillis > 60000) {
-    pwmSet = 204;
-  } else {
-    pwmSet = 0;
-  }
-  pumpPwm.writeRaw(pwmSet);
+  // if (currentMillis > 60000) {
+  //   pwmSet = 204;
+  // } else {
+  //   pwmSet = 0;
+  // }
+  // pumpPwm.writeRaw(pwmSet);
 
   if (samplingTimer.shouldDo(currentMillis)) {
-    float v = turbiditySensor.read();
-    int t = currentMillis/1000;
+    float adc = turbiditySensor.read();
+    float adcFiltered = sensorFilter.update(adc);
 
-    float adcFiltered = turbiditySensor.getFilteredRecent();
-    float ntu = turbiditySensor.getNTU(adcFiltered);
-    sendWiFiSerial(t, pwmSet, v, adcFiltered, ntu);
+    float yPlant = turbiditySensor.getNTU(adcFiltered);
 
-    // Serial.print(t);
-    // Serial.print("\t");
-    // Serial.print(v);
-    // Serial.print("\t");
-    // Serial.println(ntu);
+    float e = smithPredictor.getError();
 
-    lastSendMillis = currentMillis;
-  } else {
-    if (currentMillis % 1000 == 0) {
-      if (currentMillis/1000 >= 15) {
-        int t = (currentMillis - lastSendMillis)/1000;
-        sendWiFiSerialCount(t);
-      }
-    }
+    float u = piControl.update(e);
+
+    smithPredictor.updateModel(u);
+    smithPredictor.correct(yPlant);
+
+    pumpPwm.writeRaw((int)u);
   }
 
 }
