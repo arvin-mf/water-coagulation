@@ -19,7 +19,7 @@ float samplingTimeS = (float)(SAMPLING_TIME_MS/1000);
 FOPDT plant(-8.797f, 769.7f, 60.0f, samplingTimeS, plantBuffer, BUFFER_SIZE);
 LowPassFilter sensorFilter(1.0f, samplingTimeS);
 SmithPredictor smithPredictor(plant);
-PIController piControl(-7.0f, -0.0009f, samplingTimeS);
+PIController piControl(-0.175f, -0.000228f, samplingTimeS);
 
 unsigned long currentMillis = 0;
 unsigned long lastSendMillis = 0;

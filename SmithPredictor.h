@@ -9,6 +9,7 @@ private:
   float _setpoint;
   float _yNoDelay;
   float _yWithDelay;
+  float _feedback;
 
 public:
   SmithPredictor(FOPDT& modelRef);

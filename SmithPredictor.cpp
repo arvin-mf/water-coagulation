@@ -7,11 +7,11 @@ SmithPredictor::SmithPredictor(FOPDT& modelRef) : _model(modelRef) {
 }
 
 void SmithPredictor::updateModel(float u) {
-  _model.update(u, _yNoDelay, _yWithDelay);
+  _yNoDelay = _model.update(u, _yWithDelay);
 }
 
 void SmithPredictor::correct(float yPlant) {
-  _model.correctY(yPlant, _yWithDelay, _yNoDelay);
+  _feedback = _model.correctY(yPlant, _yWithDelay, _yNoDelay);
 }
 
 void SmithPredictor::setSetpoint(float sp) {
@@ -33,5 +33,5 @@ float SmithPredictor::getDelayed() const {
 }
 
 float SmithPredictor::getError() const {
-  return _setpoint - _yNoDelay;
+  return _setpoint - _feedback;
 }

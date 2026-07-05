@@ -13,8 +13,8 @@ private:
 public:
   FOPDT(float K, float T, float theta, float Ts, float* buffer, int size);
   
-  void update(float u, float& yNoDelay, float& yWithDelay);
-  void correctY(float yPlant, float yWithDelay, float yNoDelay);
+  float update(float u, float& yWithDelay);
+  float correctY(float yPlant, float yWithDelay, float yNoDelay);
   void reset();
 
   float getYPrev() const;

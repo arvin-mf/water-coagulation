@@ -20,19 +20,22 @@ FOPDT::FOPDT(float K, float T, float theta, float Ts, float* buffer, int size) {
   }
 }
 
-void FOPDT::update(float u, float& yNoDelay, float& yWithDelay) {
-  yNoDelay = _a*_yPrev + _b*u;
-
+float FOPDT::update(float u, float& yWithDelay) {
+  float yNoDelay = _a*_yPrev + _b*u;
   _yPrev = yNoDelay;
 
   _delayBuffer[_bufferIndex] = yNoDelay;
+
+  int delayIndex = (_bufferIndex - _delaySamples + _bufferSize) % _bufferSize;
+  yWithDelay = _delayBuffer[delayIndex];
+
   _bufferIndex = (_bufferIndex + 1) % _bufferSize;
 
-  yWithDelay = _delayBuffer[_bufferIndex];
+  return yNoDelay;
 }
 
-void FOPDT::correctY(float yPlant, float yWithDelay, float yNoDelay) {
-  _yPrev = yPlant - yWithDelay + yNoDelay;
+float FOPDT::correctY(float yPlant, float yWithDelay, float yNoDelay) {
+  return yPlant - yWithDelay + yNoDelay;
 }
 
 void FOPDT::reset() {
