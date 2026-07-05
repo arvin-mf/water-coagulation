@@ -7,7 +7,7 @@ private:
   float _yPrev;
     
 public:
-  LowPassFilter(float Ts);
+  LowPassFilter(float T, float Ts);
   
   float update(float u);
   void reset();

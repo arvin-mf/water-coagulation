@@ -1,12 +1,12 @@
 #include "config.h"
-#include "ActuatorWriter.h"
 #include "IntervalTimer.h"
-#include "wifi-serial.h"
+#include "ActuatorWriter.h"
 #include "SensorReader.h"
-#include "FOPDT.h"
 #include "LowPassFilter.h"
+#include "FOPDT.h"
 #include "SmithPredictor.h"
 #include "PIController.h"
+#include "wifi-serial.h"
 
 IntervalTimer samplingTimer(SAMPLING_TIME_MS);
 SensorReader turbiditySensor(TURBIDITY_SENSOR_PIN);
@@ -17,7 +17,7 @@ float filterBuffer[BUFFER_SIZE];
 float samplingTimeS = (float)(SAMPLING_TIME_MS/1000);
 
 FOPDT plant(-8.797f, 769.7f, 60.0f, samplingTimeS, plantBuffer, BUFFER_SIZE);
-LowPassFilter sensorFilter(samplingTimeS);
+LowPassFilter sensorFilter(1.0f, samplingTimeS);
 SmithPredictor smithPredictor(plant);
 PIController piControl(-7.0f, -0.0009f, samplingTimeS);
 
@@ -43,25 +43,21 @@ void setup() {
 void loop() {
   currentMillis = millis();
 
-  // if (currentMillis > 60000) {
-  //   pwmSet = 204;
-  // } else {
-  //   pwmSet = 0;
-  // }
-  // pumpPwm.writeRaw(pwmSet);
-
   if (samplingTimer.shouldDo(currentMillis)) {
     float adc = turbiditySensor.read();
     float adcFiltered = sensorFilter.update(adc);
 
     float yPlant = turbiditySensor.getNTU(adcFiltered);
 
+    smithPredictor.correct(yPlant);
     float e = smithPredictor.getError();
 
-    float u = piControl.update(e);
+    float uRaw = piControl.update(e);
+    float u = piControl.getU();
 
     smithPredictor.updateModel(u);
-    smithPredictor.correct(yPlant);
+
+    sendWiFiSerial(currentMillis/1000, adc, adcFiltered, yPlant, uRaw, u);
 
     pumpPwm.writeRaw((int)u);
   }

@@ -9,12 +9,14 @@ private:
   float _integral;
   float _outputMax;
   float _outputMin;
+  float _u;
 
 public:
   PIController(float Kp, float Ki, float Ts);
 
   void setOutputLimit(float min, float max);
   float update(float error);
+  float getU();
   void reset();
 };
 

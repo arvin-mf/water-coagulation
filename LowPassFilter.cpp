@@ -1,9 +1,8 @@
 #include "LowPassFilter.h"
 
-LowPassFilter::LowPassFilter(float Ts) {
-  // 1/(s+1)
-  _a = 1.0f / (1.0f + Ts);
-  _b = Ts / (1.0f + Ts);
+LowPassFilter::LowPassFilter(float T, float Ts) {
+  _a = T / (T + Ts);
+  _b = Ts / (T + Ts);
   _yPrev = 0.0f;
 }
 
