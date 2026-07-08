@@ -36,16 +36,17 @@ void setup() {
 
   setupWiFiSerial();
 
-  float initialPWM = 183.0;
+  float adc = turbiditySensor.read();
+  sensorFilter.setInitial(adc);
 
   smithPredictor.setSetpoint(5.0);
   for (int i = 0; i < 60; i++) {
-      smithPredictor.updateModel(0);
+      smithPredictor.updateModel(0.0f);
   }
 
   piControl.setOutputLimit(0.0f, 72.0f);
 
-  pumpPwm.writeRaw((int)initialPWM);
+  pumpPwm.writeRaw(183);
 }
 
 void loop() {
@@ -60,7 +61,7 @@ void loop() {
     smithPredictor.correct(yPlant);
     float e = smithPredictor.getError();
 
-    float uRaw = piControl.update(e);
+    float uOrig = piControl.update(e);
     float u = piControl.getU();
 
     smithPredictor.updateModel(u);
@@ -68,10 +69,9 @@ void loop() {
     float fb = smithPredictor.getFeedback();
     float yNoD = smithPredictor.getPrediction();
     float yWithD = smithPredictor.getDelayed();
-    float itg = piControl.getIntegral();
     // sendWiFiSerial(currentMillis/1000, adc, adcFiltered, yPlant, uRaw, u);
     int pwm = 183 + u;
-    sendWiFiSerial(currentMillis/1000, yPlant, e, fb, yNoD, yWithD, itg, uRaw, u, pwm);
+    sendWiFiSerial(currentMillis/1000, yPlant, yNoD, yWithD, fb, e, uOrig, u, pwm);
 
     pumpPwm.writeRaw(pwm);
   }

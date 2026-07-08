@@ -15,6 +15,7 @@ public:
   
   float update(float u, float& yWithDelay);
   float correctY(float yPlant, float yWithDelay, float yNoDelay);
+  void setInitialState(float y);
   void reset();
 
   float getYPrev() const;

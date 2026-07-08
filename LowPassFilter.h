@@ -10,6 +10,7 @@ public:
   LowPassFilter(float T, float Ts);
   
   float update(float u);
+  void setInitial(float y);
   void reset();
   float getY() const;
 };

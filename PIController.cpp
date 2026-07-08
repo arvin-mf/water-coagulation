@@ -17,14 +17,18 @@ void PIController::setOutputLimit(float min, float max) {
 
 float PIController::update(float error) {
   _integral += error * _Ts;
+
+  float p = _Kp * error;
   
   float output;
-  float origOutput = _Kp * error + _Ki * _integral;
+  float origOutput = p + _Ki * _integral;
   
   if (origOutput > _outputMax) {
     output = _outputMax;
+    _integral = (_outputMax - p) / _Ki;
   } else if (origOutput < _outputMin) {
     output = _outputMin;
+    _integral = (_outputMin - p) / _Ki;
   } else {
     output = origOutput;
   }

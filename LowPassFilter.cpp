@@ -11,6 +11,10 @@ float LowPassFilter::update(float u) {
   return _yPrev;
 }
 
+void LowPassFilter::setInitial(float y) {
+  _yPrev = y;
+}
+
 void LowPassFilter::reset() {
   _yPrev = 0.0f;
 }
