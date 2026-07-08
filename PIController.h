@@ -16,7 +16,8 @@ public:
 
   void setOutputLimit(float min, float max);
   float update(float error);
-  float getU();
+  float getU() const;
+  float getIntegral() const;
   void reset();
 };
 

@@ -16,38 +16,29 @@ void PIController::setOutputLimit(float min, float max) {
 }
 
 float PIController::update(float error) {
-  float p = _Kp*error;
-
-  _integral += error*_Ts;
-
-  float limit1 = (_outputMax - p) / _Ki;
-  float limit2 = (_outputMin - p) / _Ki;
-
-  float maxItg = (limit1 > limit2) ? limit1 : limit2;
-  float minItg = (limit1 < limit2) ? limit1 : limit2;
-
-  if (_integral > maxItg) {
-    _integral = maxItg;
-  }
-  if (_integral < minItg) {
-    _integral = minItg;
-  }
-
-  float output = p + _Ki*_integral;
-
-  if (output > _outputMax) {
-    _u = _outputMax;
-  } else if (output < _outputMin) {
-    _u = _outputMin;
+  _integral += error * _Ts;
+  
+  float output;
+  float origOutput = _Kp * error + _Ki * _integral;
+  
+  if (origOutput > _outputMax) {
+    output = _outputMax;
+  } else if (origOutput < _outputMin) {
+    output = _outputMin;
   } else {
-    _u = output;
+    output = origOutput;
   }
-
-  return output;
+  
+  _u = output;
+  return origOutput;
 }
 
-float PIController::getU() {
+float PIController::getU() const {
   return _u;
+}
+
+float PIController::getIntegral() const {
+  return _integral;
 }
 
 void PIController::reset() {

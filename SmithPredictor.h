@@ -21,6 +21,7 @@ public:
 
   float getPrediction() const;
   float getDelayed() const;
+  float getFeedback() const;
   float getError() const;
 };
 

@@ -32,6 +32,10 @@ float SmithPredictor::getDelayed() const {
   return _yWithDelay;
 }
 
+float SmithPredictor::getFeedback() const {
+  return _feedback;
+}
+
 float SmithPredictor::getError() const {
   return _setpoint - _feedback;
 }
