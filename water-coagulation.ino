@@ -2,7 +2,7 @@
 #include "IntervalTimer.h"
 #include "ActuatorWriter.h"
 #include "SensorReader.h"
-#include "LowPassFilter.h"
+#include "MovingAverage.h"
 #include "FOPDT.h"
 #include "SmithPredictor.h"
 #include "PIController.h"
@@ -17,7 +17,8 @@ float filterBuffer[BUFFER_SIZE];
 float samplingTimeS = (float)(SAMPLING_TIME_MS/1000);
 
 FOPDT plant(-8.797f, 769.7f, 60.0f, samplingTimeS, plantBuffer, BUFFER_SIZE);
-LowPassFilter sensorFilter(1.0f, samplingTimeS);
+// LowPassFilter sensorFilter(1.0f, samplingTimeS);
+MovingAverage filter(WINDOW_SIZE);
 SmithPredictor smithPredictor(plant);
 PIController piControl(-0.175f, -0.000228f, samplingTimeS);
 
@@ -37,7 +38,7 @@ void setup() {
   setupWiFiSerial();
 
   float adc = turbiditySensor.read();
-  sensorFilter.setInitial(adc);
+  filter.setInitial(adc);
 
   smithPredictor.setSetpoint(5.0);
   for (int i = 0; i < 60; i++) {
@@ -54,7 +55,7 @@ void loop() {
 
   if (samplingTimer.shouldDo(currentMillis)) {
     float adc = turbiditySensor.read();
-    float adcFiltered = sensorFilter.update(adc);
+    float adcFiltered = filter.update(adc);
 
     float yPlant = turbiditySensor.getNTU(adcFiltered);
 
