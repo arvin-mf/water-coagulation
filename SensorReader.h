@@ -7,7 +7,7 @@ private:
     float _recentValue;
 
 public:
-    SensorReader(int p);
+    SensorReader(int p, int windowSize = 10);
 
     void begin();
     float read();

@@ -8,6 +8,7 @@ const float MAX_PUMP = 40.0;
 
 const unsigned long SAMPLING_TIME_MS = 20;
 
+const int BUFFER_SIZE = 62;
 
 const int TELNET_PORT = -1;
 

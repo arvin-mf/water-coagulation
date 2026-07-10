@@ -2,11 +2,10 @@
 
 #include "Arduino.h"
 
-ActuatorWriter::ActuatorWriter(int p, float max, int r, int f) {
+ActuatorWriter::ActuatorWriter(int p, int r, int f) {
   _pin = p;
   _resolution = r;
   _frequency = f;
-  _maxRate = max;
   _maxDuty = (1 << _resolution) - 1;  // 2^r - 1
 }
 

@@ -2,7 +2,10 @@
 
 #include "Arduino.h"
 
-SensorReader::SensorReader(int p) : _pin(p), _recentValue(0.0) {}
+SensorReader::SensorReader(int p, int windowSize) {
+    _pin = p;
+    _recentValue = 0.0;
+}
 
 void SensorReader::begin() {
     pinMode(_pin, INPUT);
